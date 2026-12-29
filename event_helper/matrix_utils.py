@@ -50,9 +50,12 @@ def validate_matrix_id(possible_matrix_id:str, fix_at_sign=False, enforce_at_sig
     if " " in possible_matrix_id:
         raise ValueError("a matrix ID cannot contain spaces")
 
-    if not possible_matrix_id.startswith("@") and fix_at_sign:
-        possible_matrix_id = "@" + possible_matrix_id
-    
+    if not possible_matrix_id.startswith("@"):
+        if fix_at_sign:
+            possible_matrix_id = "@" + possible_matrix_id
+        elif enforce_at_sign:
+            raise ValueError("a matrix ID must start with @")
+
     frequency = Counter(possible_matrix_id)
 
     if frequency["@"] > 1 :
@@ -70,6 +73,10 @@ def validate_matrix_id(possible_matrix_id:str, fix_at_sign=False, enforce_at_sig
     if len(illegal_chars) > 0:
         raise ValueError(f"the matrix ID contains illegal characters: {''.join(list(illegal_chars))}")
     
+    local_part = possible_matrix_id.split(":")[0]
+    if local_part == "@":
+        raise ValueError("a matrix ID must have a local part before the : symbol")
+
     domain = possible_matrix_id.split(":")[1]
 
     if not validators.domain(domain):
